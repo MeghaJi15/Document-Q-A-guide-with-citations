@@ -1,6 +1,39 @@
+import os
+from dotenv import load_dotenv
+from langchain_google_genai import ChatGoogleGenerativeAI
+
+load_dotenv()
+
+
+# ==========================================
+# CREATE GEMINI LLM
+# ==========================================
+
+def create_llm():
+
+    api_key = os.getenv("GOOGLE_API_KEY")
+
+    if not api_key:
+        raise ValueError(
+            "GOOGLE_API_KEY not found. Add it to Streamlit Cloud Secrets."
+        )
+
+    llm = ChatGoogleGenerativeAI(
+        model="gemini-2.5-flash",
+        temperature=0,
+        google_api_key=api_key
+    )
+
+    return llm
+
+
+# ==========================================
+# ANSWER QUESTIONS USING RAG
+# ==========================================
+
 def answer_question(vector_store, question):
 
-    # Retrieve more relevant chunks
+    # Retrieve relevant document chunks
     retrieved_docs = vector_store.similarity_search(
         question,
         k=7
@@ -37,24 +70,27 @@ def answer_question(vector_store, question):
     context = "\n\n".join(context_parts)
 
     prompt = f"""
-    You are DocuMind AI, an intelligent document assistant.
+    You are DocuMind AI, an intelligent document question-answering assistant.
 
-    Answer the question using ONLY the provided document context.
+    Answer the user's question using ONLY the provided document context.
 
     Instructions:
-    1. Carefully examine all retrieved context.
-    2. Combine information from multiple chunks when necessary.
-    3. Do not answer using outside knowledge.
-    4. Do not invent facts or findings.
-    5. If the information is genuinely missing, say:
+    1. Carefully examine all the provided context.
+    2. Combine information from multiple sections when necessary.
+    3. Give complete and meaningful answers.
+    4. Do not use outside knowledge.
+    5. Do not invent facts or information.
+    6. If the answer is genuinely missing, say:
        "I don't know based on the uploaded documents."
-    6. Give a clear, detailed answer.
-    7. Include relevant source references.
+    7. Use simple and professional language.
+    8. Include relevant source references.
 
     DOCUMENT CONTEXT:
+
     {context}
 
     USER QUESTION:
+
     {question}
 
     ANSWER:
@@ -64,4 +100,6 @@ def answer_question(vector_store, question):
 
     response = llm.invoke(prompt)
 
-    return response.content, sources
+    answer = response.content
+
+    return answer, sources
