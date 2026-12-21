@@ -3,6 +3,7 @@ import hashlib
 import streamlit as st
 
 from utils.rag_pipeline import answer_question
+from utils.rag_pipeline import answer_question, create_llm
 from utils.document_processor import extract_document
 from utils.text_splitter import split_documents
 from utils.vector_store import create_vector_store
